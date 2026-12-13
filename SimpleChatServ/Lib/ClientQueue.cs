@@ -39,7 +39,7 @@ public class ClientQueue
         await Task.WhenAll(tasks);
 
         //This is kind of a hacky sleep trick, giving clients some time to respond to the ping before checking their StillAlive status.
-        await Task.Delay(10000); // Wait for 10 seconds before checking StillAlive flags.
+        await Task.Delay(30000); // Wait for 30 seconds before checking StillAlive flags.
         foreach (var client in _clients)
         {
             if (!client.StillAlive)
