@@ -15,15 +15,15 @@ public class Message
     public static Message ParseMessage(string rawMsg)
     {
         Message msg = new();
-        var msgSplit = rawMsg.Split(['|', ' '], StringSplitOptions.RemoveEmptyEntries);
-        if (msgSplit.Length != 3)
+        var match = System.Text.RegularExpressions.Regex.Match(rawMsg, @"^\|\s*(?<name>[a-zA-Z0-9]+)\s+(?<command>[a-zA-Z0-9]+)(?:\s+(?<args>[^|]+?))?\s*\|$");
+        if (!match.Success)
         {
             msg.Source = "Err";
             msg.Command = "Err";
         }
-        msg.Source = msgSplit[0];
-        msg.Command = msgSplit[1];
-        msg.Args = msgSplit[2..];
+        msg.Source = match.Groups["name"].Value;
+        msg.Command = match.Groups["command"].Value;
+        msg.Args = match.Groups["args"].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return msg;
     }
 

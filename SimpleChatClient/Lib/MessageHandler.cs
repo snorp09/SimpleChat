@@ -8,47 +8,47 @@ namespace SimpleChatClient.Lib
 {
     internal static class MessageHandler
     {
-        public static void HandleIncomingMessage(Message message, Connection connection)
+        public static async Task HandleIncomingMessage(Message message, Connection connection)
         {
             switch (message.Command)
             {
                 case Commands.Ok:
-                    HandleOk();
+                    await HandleOk();
                     break;
                 case Commands.Join:
-                    HandleJoin(message);
+                    await HandleJoin(message);
                     break;
                 case Commands.Disconnect:
-                    HandleDisconnect(message);
+                    await HandleDisconnect(message);
                     break;
                 case Commands.Ping:
-                    HandlePing(message, connection);
+                    await HandlePing(message, connection);
                     break;
                 case Commands.Say:
-                    HandleIncomingSay(message);
+                    await HandleIncomingSay(message);
                     break;
             }
         }
 
-        public static void HandleOk()
+        public static async Task HandleOk()
         {
             // Handle Ok command
             Debug.WriteLine("Server acknowledged the message.");
         }
 
-        public static void HandleJoin(Message message)
+        public static async Task HandleJoin(Message message)
         {
             // Handle Join command
             Debug.WriteLine($"User {message.Source} joined the chat.");
         }
 
-        public static void HandleDisconnect(Message message)
+        public static async Task HandleDisconnect(Message message)
         {
             // Handle Disconnect command
             Debug.WriteLine($"User {message.Source} disconnected from the chat.");
         }
 
-        public static void HandlePing(Message message, Connection connection)
+        public static async Task HandlePing(Message message, Connection connection)
         {
             // Handle Ping command
             Debug.WriteLine($"Received ping from {message.Source}. Sending pong...");
@@ -57,10 +57,10 @@ namespace SimpleChatClient.Lib
                 Source = connection.User.UserId,
                 Command = Commands.Ok,
             };
-            connection.SockConn.Send(pongMessage.ToBytes());
+            await connection.SockConn.SendAsync(pongMessage.ToBytes());
         }
 
-        public static void HandleIncomingSay(Message message)
+        public static async Task HandleIncomingSay(Message message)
         {
             // Handle Say command
             Debug.WriteLine($"[{message.Source}] {string.Join(" ", message.Args)}");

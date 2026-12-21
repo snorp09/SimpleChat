@@ -17,16 +17,7 @@ IPEndPoint servEndPoint = new IPEndPoint(servAddr, servAddSplit.Length > 1 ? int
 Console.WriteLine($"Connecting to server at {servEndPoint}...");
 
 var conn = new Connection();
-conn.SockConn.Connect(servEndPoint);
-
-var joinMsg = new Message
-{
-    Source = "NewUser",
-    Command = Commands.Join,
-    Args = new[] { username }
-};
-
-conn.SockConn.Send(joinMsg.ToBytes());
+await conn.Connect(servEndPoint, username);
 
 _ = Task.Run(async () =>
 {
@@ -36,9 +27,13 @@ _ = Task.Run(async () =>
         int bytesRead = await conn.SockConn.ReceiveAsync(buffer, SocketFlags.None);
         if (bytesRead > 0)
         {
-            var receivedMsg = Message.ParseMessage(System.Text.Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim());
-            Debug.WriteLine($"Received message: {receivedMsg.Command} from {receivedMsg.Source}");
-            MessageHandler.HandleIncomingMessage(receivedMsg, conn);
+            var msgs = System.Text.Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim().Split('|', StringSplitOptions.RemoveEmptyEntries);
+            foreach (var msg in msgs)
+            {
+                var receivedMsg = Message.ParseMessage($"|{msg}|");
+                Debug.WriteLine($"Received message: {receivedMsg.Command} from {receivedMsg.Source}");
+                await MessageHandler.HandleIncomingMessage(receivedMsg, conn);
+            }
         }
     }
 });
