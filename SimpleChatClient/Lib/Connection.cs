@@ -1,4 +1,5 @@
 ﻿
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using SimpleChatLib;
@@ -16,6 +17,7 @@ namespace SimpleChatClient.Lib
             User.Name = username;
             await SockConn.ConnectAsync(endPoint);
             bool joined = false;
+            bool heartbeatReceived = false;
             while (!joined)
             {
                 var joinMsg = new Message
@@ -35,12 +37,28 @@ namespace SimpleChatClient.Lib
                     {
                         User.UserId = receivedMsg.Args[0];
                         Console.WriteLine($"Connected to server. Assigned ID: {User.UserId}");
+                        joined = true;
                     }
                     else
                     {
-                        Console.WriteLine("Unexpected response from server.");
+                        if(receivedMsg.Command == Commands.Ping)
+                        {
+                            heartbeatReceived = true;
+                            Debug.WriteLine("Received heartbeat from server. Deferring till after join is complete.");
+                        }
                     }
                 }
+            }
+            if (heartbeatReceived)
+            {
+                Debug.WriteLine("Sending heartbeat response to server.");
+                var heartbeatResponse = new Message
+                {
+                    Source = User.UserId,
+                    Command = Commands.Ok,
+                    Args = []
+                };
+                await SockConn.SendAsync(heartbeatResponse.ToBytes());
             }
         }
     }
