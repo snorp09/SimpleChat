@@ -4,6 +4,7 @@ public static class MessageHandler
 {
     public static async Task HandleMessage(Message message, Client client, ClientQueue clientQueue)
     {
+        Console.WriteLine($"Received message from {client.UserId}: Command={message.Command}, Args=[{string.Join(", ", message.Args)}]");
         switch (message.Command)
         {
             case Commands.Ok:
