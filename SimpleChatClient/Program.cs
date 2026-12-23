@@ -42,6 +42,20 @@ while (true)
 {
     Console.Write("Message> ");
     string messageText = Console.ReadLine() ?? string.Empty;
+    if(string.IsNullOrWhiteSpace(messageText))
+    {
+        continue;
+    };
+    if(messageText.Equals("/exit", StringComparison.OrdinalIgnoreCase))
+    {
+        var disconnectMsg = new Message
+        {
+            Source = username,
+            Command = Commands.Disconnect,
+        };
+        conn.SockConn.Send(disconnectMsg.ToBytes());
+        break;
+    }
     var sayMsg = new Message
     {
         Source = username,

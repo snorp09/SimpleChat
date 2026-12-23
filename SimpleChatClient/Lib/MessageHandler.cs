@@ -25,7 +25,7 @@ namespace SimpleChatClient.Lib
                     await HandlePing(message, connection);
                     break;
                 case Commands.Say:
-                    await HandleIncomingSay(message);
+                    await HandleIncomingSay(message, connection);
                     break;
             }
         }
@@ -60,10 +60,15 @@ namespace SimpleChatClient.Lib
             await connection.SockConn.SendAsync(pongMessage.ToBytes());
         }
 
-        public static async Task HandleIncomingSay(Message message)
+        public static async Task HandleIncomingSay(Message message, Connection conn)
         {
             // Handle Say command
-            Debug.WriteLine($"[{message.Source}] {string.Join(" ", message.Args)}");
+            if(message.Source == conn.User.UserId)
+            {
+                return; // Ignore messages sent by the client itself
+            }
+            Console.WriteLine($"\r\x1b[2k[{message.Source}] {string.Join(" ", message.Args)}");
+            Console.Write("Message> "); // Lazy, just reprint the prompt after displaying the incoming message.
         }
 
     }
