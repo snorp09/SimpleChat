@@ -3,13 +3,13 @@ using System.Net.Sockets;
 using SimpleChatLib.Types;
 using SimpleChatServ.Lib;
 
-var ipEndPoint = new IPEndPoint(IPAddress.Any, 12346);
+var ipEndPoint = new IPEndPoint(IPAddress.Parse(ServConfig.ServerIp), ServConfig.ServerPort);
 using var listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 listener.Bind(ipEndPoint);
 listener.Listen(100);
-Console.WriteLine("Server is listening on port 12346...");
+Console.WriteLine("Server is listening on port " + ServConfig.ServerPort + "...");
 var clientQueue = new ClientQueue();
-var aliveCheckTimer = new PeriodicTimer(TimeSpan.FromSeconds(10));
+var aliveCheckTimer = new PeriodicTimer(TimeSpan.FromSeconds(ServConfig.HeartbeatInterval));
 
 _ = Task.Run(async () =>
 {
@@ -30,8 +30,17 @@ while (true)
     {
         while (true)
         {
-            var message = await client.ReceiveMessage();
-            await MessageHandler.HandleMessage(message, client, clientQueue);
+            try
+            {
+                var message = await client.ReceiveMessage();
+                await MessageHandler.HandleMessage(message, client, clientQueue);
+            }
+            catch (SocketException)
+            {
+                Console.WriteLine("Client disconnected: " + client.ClientSocket.RemoteEndPoint);
+                await clientQueue.DisconnectClient(client);
+                break;
+            }
         }
     });
 }
