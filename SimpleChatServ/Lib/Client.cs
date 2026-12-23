@@ -19,9 +19,8 @@ public class Client(Socket _clientSocket)
 
     public async Task<Message> ReceiveMessage()
     {
-        CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(ServConfig.HeartbeatInterval));
         var buffer = new byte[1024];
-        var receivedBytes = await ClientSocket.ReceiveAsync(buffer, SocketFlags.None, cts.Token);
+        var receivedBytes = await ClientSocket.ReceiveAsync(buffer, SocketFlags.None);
         if (receivedBytes == 0)
         {
             throw new SocketException((int)SocketError.ConnectionReset);
@@ -33,13 +32,6 @@ public class Client(Socket _clientSocket)
 
     public async Task Disconnect()
     {
-        // if (ClientSocket?.Connected is not true)
-        //     return;
-        // await SendMessage(new Message
-        // {
-        //     Source = UserId != string.Empty ? UserId : "Unknown",
-        //     Command = Commands.Disconnect,
-        // });
         ClientSocket.Shutdown(SocketShutdown.Both);
     }
 }

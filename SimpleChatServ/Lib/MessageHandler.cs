@@ -84,6 +84,12 @@ public static class MessageHandler
     public static Task HandleOk(Client client)
     {
         client.StillAlive = true;
+        var response = new Message
+        {
+            Source = "Server",
+            Command = Commands.Ok
+        };
+        client.SendMessage(response);
         return Task.CompletedTask;
     }
 }
