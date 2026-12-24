@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using SimpleChatLib.Types;
-using SimpleChatServ.Lib;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace SimpleChatServ.Lib;
 
 public class ClientQueue
 {

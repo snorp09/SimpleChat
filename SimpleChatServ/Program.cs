@@ -2,6 +2,7 @@
 using System.Net.Sockets;
 using SimpleChatLib.Types;
 using SimpleChatServ.Lib;
+using SimpleChatServ;
 
 var ipEndPoint = new IPEndPoint(IPAddress.Parse(ServConfig.ServerIp), ServConfig.ServerPort);
 using var listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
